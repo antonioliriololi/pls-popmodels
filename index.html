@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método 7 — Modelos Teóricos PLS-SEM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    min-height: 100vh;
+    color: #111;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 2rem;
+    max-width: 780px;
+    width: 100%;
+  }
+
+  .tag {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 1.5rem 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* Category group */
+  .category-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .category-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #444;
+    border-left: 3px solid #111;
+    padding-left: 8px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Model cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .model-card {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #fff;
+    text-align: left;
+  }
+
+  .model-card:hover {
+    border-color: #888;
+    background: #f9f9f9;
+  }
+
+  .model-card.selected {
+    border-color: #111;
+    background: #111;
+    color: #fff;
+  }
+
+  .model-card .model-name {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 3px;
+    color: inherit;
+  }
+
+  .model-card .model-sector {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+
+  .model-card.selected .model-sector {
+    color: #aaa;
+  }
+
+  .model-card .model-term {
+    font-family: monospace;
+    font-size: 11px;
+    color: #555;
+    background: #f0f0f0;
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .model-card.selected .model-term {
+    background: #333;
+    color: #ccc;
+  }
+
+  /* Query box */
+  #query-box {
+    display: none;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .qlabel {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  #query-display {
+    font-family: monospace;
+    font-size: 16px;
+    color: #111;
+    word-break: break-all;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  #selected-info {
+    font-size: 12px;
+    color: #666;
+  }
+
+  /* Buttons */
+  button {
+    padding: 7px 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #333;
+    background: #fff;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.15s;
+  }
+
+  button:hover {
+    background: #f0f0f0;
+    border-color: #999;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  #buttons-box { display: none; }
+
+  .db-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <p class="tag">Método 7</p>
+  <h1>Modelos Teóricos Consolidados</h1>
+  <p class="subtitle">
+    Selecciona un modelo teórico para generar automáticamente la ecuación de búsqueda
+    y abrirla en la base de datos académica de tu preferencia.
+  </p>
+
+  <hr class="divider">
+  <p class="section-label">1. Elige un modelo teórico</p>
+
+  <div id="models-container"></div>
+
+  <hr class="divider">
+
+  <div id="query-box">
+    <p class="qlabel">Ecuación generada</p>
+    <code id="query-display"></code>
+    <span id="selected-info"></span>
+  </div>
+
+  <div id="buttons-box">
+    <p class="section-label">2. Abrir en base de datos</p>
+    <div class="db-buttons">
+      <button onclick="openDB('sciencedirect')">ScienceDirect</button>
+      <button onclick="openDB('scholar')">Google Scholar</button>
+      <button onclick="openDB('taylor')">Taylor &amp; Francis</button>
+      <button onclick="openDB('emerald')">Emerald Insight</button>
+      <button onclick="openDB('sage')">Sage Publishing</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const MODELS = [
+  {
+    category: 'Calidad de servicio',
+    items: [
+      { name: 'SERVQUAL',         sector: 'General',       term: 'servqual',                        desc: 'Expectativas vs. percepciones' },
+      { name: 'SERVPERF',         sector: 'General',       term: 'servperf',                        desc: 'Solo desempeño percibido' },
+      { name: 'BSQ',              sector: 'Banca',         term: '"bank service quality"',          desc: 'Calidad bancaria' },
+      { name: 'HEDPERF',          sector: 'Universidades', term: 'hedperf',                         desc: 'Calidad educativa' },
+      { name: 'HOTELQUAL',        sector: 'Hoteles',       term: 'hotelqual',                       desc: 'Calidad hotelera' },
+      { name: 'DINESERV',         sector: 'Gastronomía',   term: 'dineserv',                        desc: 'Calidad en restaurantes' },
+      { name: 'E-S-QUAL',         sector: 'E-commerce',    term: '"e-s-qual"',                      desc: 'Calidad digital' },
+      { name: 'HEALTHQUAL',       sector: 'Salud',         term: 'healthqual',                      desc: 'Calidad hospitalaria' },
+    ]
+  },
+  {
+    category: 'Aceptación tecnológica',
+    items: [
+      { name: 'TAM',              sector: 'General',       term: '"technology acceptance model"',   desc: 'Utilidad y facilidad de uso' },
+      { name: 'UTAUT',            sector: 'Organizaciones',term: 'utaut',                           desc: 'Adopción tecnológica organizacional' },
+      { name: 'UTAUT2',           sector: 'General',       term: 'utaut2',                          desc: 'Adopción tecnológica del consumidor' },
+      { name: 'TTF',              sector: 'General',       term: '"task technology fit"',           desc: 'Ajuste tarea-tecnología' },
+      { name: 'VAM',              sector: 'General',       term: '"value-based adoption model"',    desc: 'Adopción basada en valor' },
+      { name: 'IDT',              sector: 'General',       term: '"innovation diffusion theory"',   desc: 'Difusión de innovaciones' },
+    ]
+  },
+  {
+    category: 'Comportamiento y continuidad',
+    items: [
+      { name: 'TPB',              sector: 'General',       term: '"theory of planned behavior"',    desc: 'Comportamiento planificado' },
+      { name: 'ECM',              sector: 'General',       term: '"expectation confirmation model"',desc: 'Continuidad de uso' },
+      { name: 'SDT',              sector: 'General',       term: '"self-determination theory"',     desc: 'Motivación autónoma' },
+      { name: 'Social Cognitive', sector: 'General',       term: '"social cognitive theory"',       desc: 'Aprendizaje social (Bandura)' },
+      { name: 'S-O-R',            sector: 'Marketing',     term: '"stimulus organism response"',    desc: 'Estímulo-Organismo-Respuesta' },
+      { name: 'TRA',              sector: 'General',       term: '"theory of reasoned action"',     desc: 'Acción razonada' },
+    ]
+  },
+  {
+    category: 'Sistemas de información',
+    items: [
+      { name: 'DeLone & McLean',  sector: 'General',       term: '"delone and mclean"',             desc: 'Éxito de sistemas de información' },
+      { name: 'ISSM',             sector: 'General',       term: '"information system success"',    desc: 'Modelo de éxito de sistemas' },
+      { name: 'HOT-fit',          sector: 'Salud / TI',    term: '"hot-fit"',                       desc: 'Ajuste humano-organización-tecnología' },
+    ]
+  },
+  {
+    category: 'Marketing y marca',
+    items: [
+      { name: 'Brand Equity Aaker',    sector: 'Marketing',           term: '"brand equity" aaker',             desc: 'Valor de marca (Aaker)' },
+      { name: 'Brand Equity Keller',   sector: 'Marketing',           term: '"brand equity" keller',            desc: 'Valor de marca basado en cliente' },
+      { name: 'Customer Journey',      sector: 'Marketing',           term: '"customer journey"',               desc: 'Experiencia del cliente' },
+      { name: 'SOR (E-commerce)',      sector: 'E-commerce',          term: '"online impulse buying"',          desc: 'Compra impulsiva en línea' },
+      { name: 'NPS',                   sector: 'General',             term: '"net promoter score"',             desc: 'Lealtad y recomendación del cliente' },
+      { name: 'ACSI',                  sector: 'General',             term: '"american customer satisfaction"', desc: 'Índice americano de satisfacción' },
+      { name: 'ELM',                   sector: 'Marketing',           term: '"elaboration likelihood model"',   desc: 'Persuasión y actitud del consumidor' },
+    ]
+  },
+  {
+    category: 'Medios digitales y adopción de información',
+    items: [
+      { name: 'Uses & Gratifications', sector: 'Digital / Social media', term: '"uses and gratifications"',    desc: 'Motivaciones de uso de medios digitales' },
+      { name: 'IAM',                   sector: 'E-commerce / Digital',   term: '"information adoption model"', desc: 'Adopción de información en línea' },
+    ]
+  }
+];
+
+let selectedModel = null;
+
+function buildContainer() {
+  const container = document.getElementById('models-container');
+  MODELS.forEach(group => {
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'category-group';
+
+    const title = document.createElement('p');
+    title.className = 'category-title';
+    title.textContent = group.category;
+    groupDiv.appendChild(title);
+
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid';
+
+    group.items.forEach(model => {
+      const card = document.createElement('div');
+      card.className = 'model-card';
+      card.innerHTML = `
+        <div class="model-name">${model.name}</div>
+        <div class="model-sector">${model.desc} · ${model.sector}</div>
+        <span class="model-term">pls-sem AND ${model.term}</span>
+      `;
+      card.onclick = () => selectModel(model, card);
+      grid.appendChild(card);
+    });
+
+    groupDiv.appendChild(grid);
+    container.appendChild(groupDiv);
+  });
+}
+
+function selectModel(model, card) {
+  document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedModel = model;
+
+  const q = 'pls-sem AND ' + model.term;
+  document.getElementById('query-display').textContent = q;
+  document.getElementById('selected-info').textContent = model.name + ' — ' + model.desc;
+  document.getElementById('query-box').style.display = 'block';
+  document.getElementById('buttons-box').style.display = 'block';
+
+  document.getElementById('query-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function openDB(db) {
+  if (!selectedModel) return;
+  const q = 'pls-sem AND ' + selectedModel.term;
+  const urls = {
+    sciencedirect: 'https://www.sciencedirect.com/search?qs=' + encodeURIComponent(q),
+    scholar:       'https://scholar.google.com/scholar?q=' + encodeURIComponent(q),
+    taylor:        'https://www.tandfonline.com/action/doSearch?AllField=' + encodeURIComponent(q),
+    emerald:       'https://www.emerald.com/journals/search-results?page=1&q=' + encodeURIComponent(q) + '&fl_SiteID=3&allJournals=1',
+    sage:          'https://journals.sagepub.com/action/doSearch?AllField=' + encodeURIComponent(q)
+  };
+  if (urls[db]) window.open(urls[db], '_blank');
+}
+
+buildContainer();
+</script>
+
+</body>
+</html>
